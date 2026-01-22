@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vintage Intelligence | Enology Lab</title>
+    <style>
+        /* Modernized Luxury Palette */
+        :root {
+            --onyx: #1e1e1e;
+            --gold-leaf: #d4af37;
+            --paper-white: #fcfcfc;
+            --accent-1: #483d8b;
+            --accent-2: #8b0000;
+            --accent-3: #b8860b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--onyx);
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1510850477530-ce9ed0bc9830?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            color: #333;
+        }
+
+        .sommelier-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--paper-white);
+            border-radius: 4px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            padding: 50px;
+            border-top: 6px solid var(--gold-leaf);
+        }
+
+        .header-block {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-block h1 {
+            font-size: 2.4rem;
+            color: var(--onyx);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .info-panel {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+
+        .chemical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-field label {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: var(--gold-leaf);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .metric-field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: #fafafa;
+            font-family: serif;
+            font-size: 1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-ui {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary { background: var(--gold-leaf); color: white; flex-basis: 100%; font-size: 1rem; margin-top: 15px; }
+        .btn-sample-1 { background: var(--accent-1); color: white; }
+        .btn-sample-2 { background: var(--accent-2); color: white; }
+        .btn-sample-3 { background: var(--accent-3); color: white; }
+
+        /* Results Display */
+        .valuation-report {
+            margin-top: 40px;
+            padding: 40px;
+            text-align: center;
+            display: none;
+            border: 2px solid #000;
+        }
+
+        .valuation-report.visible { display: block; }
+
+        .type-badge {
+            font-size: 3rem;
+            font-weight: 900;
+            display: block;
+            margin: 15px 0;
+        }
+
+        .prob-chart {
+            margin-top: 25px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .prob-row {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 0.8rem;
+        }
+
+        .gauge-bg {
+            flex-grow: 1;
+            height: 6px;
+            background: #eee;
+            margin: 0 15px;
+            position: relative;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            background: var(--gold-leaf);
+            width: 0%;
+            transition: width 0.8s ease-out;
+        }
+
+        #loadingState { display: none; text-align: center; margin-top: 20px; color: var(--gold-leaf); }
+    </style>
+</head>
+<body>
+    
+    <div class="sommelier-wrapper">
+        <header class="header-block">
+            <h1>Vintage Intelligence</h1>
+            <p>Laboratory Spectrometry Analysis</p>
+        </header>
+
+        <div class="info-panel">
+            Identify wine cultivars by mapping chemical concentrations to regional profiles.
+        </div>
+
+        <form id="spectrometryForm">
+            <div class="chemical-grid" id="inputContainer"></div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-ui btn-sample-1" onclick="injectReference(1)">Variety 1</button>
+                <button type="button" class="btn-ui btn-sample-2" onclick="injectReference(2)">Variety 2</button>
+                <button type="button" class="btn-ui btn-sample-3" onclick="injectReference(3)">Variety 3</button>
+                <button type="submit" class="btn-ui btn-primary">Process Chemical Data</button>
+            </div>
+        </form>
+
+        <div id="loadingState">Decoding Molecular Markers...</div>
+
+        <div class="valuation-report" id="outcomePanel">
+            <h2 id="cultivarTitle">Identified Cultivar</h2>
+            <span class="type-badge" id="mainConfidence">0%</span>
+            
+            <div class="prob-chart">
+                <div class="prob-row">
+                    <span>Variety A</span>
+                    <div class="gauge-bg"><div class="gauge-fill" id="meter1"></div></div>
+                    <span id="label1">0%</span>
+                </div>
+                <div class="prob-row">
+                    <span>Variety B</span>
+                    <div class="gauge-bg"><div class="gauge-fill" id="meter2"></div></div>
+                    <span id="label2">0%</span>
+                </div>
+                <div class="prob-row">
+                    <span>Variety C</span>
+                    <div class="gauge-bg"><div class="gauge-fill" id="meter3"></div></div>
+                    <span id="label3">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MARKERS = [
+            'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 
+            'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 
+            'color_intensity', 'hue', 'od280/od315_of_diluted_wines', 'proline'
+        ];
+
+        // Component mapping
+        const renderFields = () => {
+            const hook = document.getElementById('inputContainer');
+            hook.innerHTML = MARKERS.map(m => `
+                <div class="metric-field">
+                    <label>${m.replace(/_/g, ' ')}</label>
+                    <input type="number" id="in_${m}" name="${m}" step="any" required>
+                </div>
+            `).join('');
+        };
+
+        async function injectReference(id) {
+            try {
+                const response = await fetch('/get-benchmarks');
+                const json = await response.json();
+                if (json.success) {
+                    const data = json.samples[`type_${id}`];
+                    MARKERS.forEach(m => {
+                        const el = document.getElementById(`in_${m}`);
+                        if (el) el.value = data[m].toFixed(3);
+                    });
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        document.getElementById('spectrometryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const panel = document.getElementById('outcomePanel');
+            const wait = document.getElementById('loadingState');
+
+            panel.classList.remove('visible');
+            wait.style.display = 'block';
+
+            const payload = Object.fromEntries(new FormData(e.target));
+
+            try {
+                const res = await fetch('/analyze-vintage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                wait.style.display = 'none';
+
+                if (data.status === 'complete') {
+                    panel.classList.add('visible');
+                    const info = data.report;
+                    
+                    document.getElementById('cultivarTitle').innerText = info.cultivar_name;
+                    document.getElementById('mainConfidence').innerText = info.primary_confidence + '%';
+
+                    [1, 2, 3].forEach(i => {
+                        const val = info.probability_distribution[`Variety_${i}`];
+                        document.getElementById(`meter${i}`).style.width = val + '%';
+                        document.getElementById(`label${i}`).innerText = val + '%';
+                    });
+                }
+            } catch (fail) {
+                wait.style.display = 'none';
+                alert("Spectrometry engine offline.");
+            }
+        });
+
+        renderFields();
+    </script>
+</body>
+</html>
